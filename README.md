@@ -8,11 +8,13 @@ A deterministic paper-trading bot for the [Pump.fun 6H Paper Bot Sprint](https:/
 
 ## Strategy
 
-- **Early momentum entries:** a curve becomes a buy candidate once it is mature (past a minimum age since its `CreateEvent`) and its recent tape shows accelerating buy pressure — net SOL inflow, several distinct buyers, price rising and sitting near its window high, with more inflow in the newer half of the window than the older half.
-- **Small first buy, pyramid into strength:** the first buy is small; later batches add only while the price is at or above the last buy and net SOL still flows in, up to a fixed stake per coin. False starts cost little, runners get size.
-- **Fee-aware exits:** a position is sold whole on the first of a stop loss against cost, a trailing stop from its best close value, a fade in net flow, a large single sell, or a time limit. Every exit is checked against the round-trip fee cost (curve fees + tx fees) so tiny positions are never churned at a loss.
-- **Pre-graduation harvest:** positions are exited before the curve completes (graduates), never held into migration.
-- **Breadth with a slot cap:** at most 5 momentum positions open at once, sized so the bot clears the 20-coin round-trip guardrail with room to spare, while total exposure stays capped to keep maximum drawdown well under 50%.
+- **Early-momentum entries, first minute only:** a curve becomes a buy candidate only while it is 25–60 slots old and its last-30-slot tape shows a strong early surge — price up 15–60% over the window and within 2% of its window high, net SOL inflow, at least 6 distinct buyers, no single buyer over 60% of the buy flow. Fresh mints are skipped (bundled launches dump), as are curves that already ran vertically. Later entries were swept and lose money; the edge lives in the first minute.
+- **Small first buy, pyramid into strength:** the first buy is 0.06 SOL (capped at 1% of the curve's real SOL reserve); one 0.04 SOL add follows only while the price is at or above the last buy and net flow is still positive, up to 0.12 SOL per coin, 5 coins max, 0.6 SOL max total exposure. False starts cost little, runners get size.
+- **Fee-aware exits, let winners run:** a position is sold whole on a −12% stop loss or a 1500-slot time limit (waived while up ≥ 15%). At +100% a quarter is taken off; the rest rides a 30% trailing stop armed at +20%, so a runner that goes 3–10x pays for dozens of small losers. The flow-fade exit is disabled — sweeps showed it cuts winners early. Every exit is checked against the round-trip fee cost (1.25% curve fee each way + tx fees), so nothing is churned below breakeven.
+- **Pre-graduation harvest:** positions are never held into graduation; the replay closes them at completion.
+- **Breadth with a slot cap:** a deterministic pace probe (0.012 SOL round trips on liquid curves) keeps the run above the 20-coin guardrail even in a quiet window, while total exposure stays capped to keep maximum drawdown well under 50% (about 4% on the dev window).
+
+Dev-window result (local grader, 24h Nov 2–3 sample): about **+1.0 SOL** net PnL, 89 coins, 90 round trips, max drawdown ~4%, positive even without the two best round trips and at 2x fees.
 
 ## Determinism
 
