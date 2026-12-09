@@ -12,8 +12,8 @@
 //    above the last buy and net flow is still positive — up to 0.12 SOL per coin, 5 coins
 //    max, 0.6 SOL max total exposure. False starts cost little; runners get size.
 //  * Exits: a position is sold whole on the first of a -12% stop loss or a 1500-slot time
-//    limit (waived while up >= 15%). At +100% a quarter of the position is taken off; the
-//    rest rides a 30% trailing stop armed at +20%, so a runner that goes 3-10x pays for
+//    limit (waived while up >= 15%). At +150% a quarter of the position is taken off; the
+//    rest rides a 25% trailing stop armed at +20%, so a runner that goes 3-10x pays for
 //    dozens of small losers. The flow-fade exit is disabled (sweeps showed it cuts
 //    winners early). Every exit is checked against the round-trip fee cost (1.25% curve
 //    fee each way + tx fees), so nothing is churned below breakeven. Positions are never
@@ -121,10 +121,10 @@ export const DEFAULT_PARAMS: Params = {
   minBuySol: 0.012,
   buySlipBps: 1500,
   stopLoss: 0.12,
-  partialTp: 1,
+  partialTp: 1.5,
   partialPart: 0.25,
   trailArm: 0.2,
-  trail: 0.3,
+  trail: 0.25,
   fadeWindow: 15,
   fadeNetSol: 1000, // fade exit disabled: no 15-slot window ever nets -1000 SOL
   maxHold: 1500,
